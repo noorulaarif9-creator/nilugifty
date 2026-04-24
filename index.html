@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternal Love | Premium Edition</title>
+    <style>
+        /* --- PREMIUM FONTS & DESIGN --- */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;600&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+        :root {
+            --primary: #ff4d6d;
+            --dark-luxury: #0a0a0a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --bg-gradient: radial-gradient(circle at center, #1a0508 0%, #000 100%);
+            --text-color: #fff;
+        }
+
+        /* --- LIGHT THEME --- */
+        [data-theme="light"] {
+            --dark-luxury: #fff0f3;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(255, 77, 109, 0.2);
+            --bg-gradient: radial-gradient(circle at center, #fff0f3 0%, #ffccd5 100%);
+            --text-color: #590d22;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        
+        body { 
+            background: var(--dark-luxury); 
+            color: var(--text-color); 
+            overflow-x: hidden; 
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+            transition: 0.5s ease;
+        }
+
+        /* --- STYLISH THEME ICON (TOP RIGHT) --- */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+
+        #bg-elements { 
+            position: fixed; inset: 0; z-index: -1; 
+            background: var(--bg-gradient);
+        }
+
+        .floating {
+            position: absolute; pointer-events: none;
+            animation: floatAnim var(--duration) linear infinite;
+            filter: drop-shadow(0 0 10px var(--primary));
+            opacity: 0.4;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #login-overlay { 
+            position: fixed; inset: 0; 
+            background: url('https://images.unsplash.com/photo-1518131394553-c3fd021aa41b?q=80&w=2000') center/cover;
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+        }
+
+        #login-overlay::after {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+        }
+
+        .login-card { 
+            position: relative; z-index: 2001;
+            background: var(--glass); padding: 40px; border-radius: 30px; 
+            backdrop-filter: blur(20px); border: 1px solid var(--border);
+            width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            color: #fff;
+        }
+
+        .main-heart i { font-size: 3.5rem; color: var(--primary); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .login-card h2 { font-family: 'Playfair Display', serif; margin: 20px 0; letter-spacing: 2px; }
+
+        .input-group { position: relative; margin-bottom: 20px; text-align: left; }
+        .input-group input { 
+            width: 100%; padding: 15px 20px; border-radius: 12px; 
+            border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+            color: #fff; font-size: 1rem; transition: 0.3s;
+        }
+
+        .toggle-pass { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #666; cursor: pointer; }
+
+        .unlock-btn { 
+            background: linear-gradient(45deg, #c9184a, #ff4d6d); color: #fff; 
+            border: none; padding: 15px; border-radius: 12px; font-weight: 700;
+            width: 100%; cursor: pointer; letter-spacing: 2px; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .unlock-btn:hover { 
+            transform: translateY(-5px) scale(1.03); 
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.5);
+            filter: brightness(1.1);
+        }
+
+        #login-error {
+            color: #ff4d6d;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* --- ANNIVERSARY BOX --- */
+        #anniversary-page { 
+            display: none; position: fixed; inset: 0; 
+            flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .glass-box {
+            background: var(--glass); backdrop-filter: blur(25px);
+            padding: 50px 30px; border-radius: 40px; border: 1px solid var(--border);
+            text-align: center; width: 90%; max-width: 500px; animation: zoomIn 1s;
+        }
+
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .year-text { font-family: 'Dancing Script', cursive; font-size: 3.5rem; color: var(--primary); margin-bottom: 5px; }
+
+        .personal-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic; font-size: 1.1rem; color: var(--text-color);
+            margin-bottom: 30px; line-height: 1.6; opacity: 0.9;
+        }
+
+        /* --- JOURNEY SECTION --- */
+        #main-content { display: none; padding: 60px 0; }
+        .timeline { position: relative; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 2px; height: 100%; background: linear-gradient(transparent, var(--primary), transparent);
+        }
+
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 80px; position: relative; opacity: 0; transform: translateY(30px); transition: 1s; }
+        .row.show { opacity: 1; transform: translateY(0); }
+        .row:nth-child(even) { flex-direction: row-reverse; }
+
+        .card-text { width: 44%; background: var(--glass); padding: 30px; border-radius: 20px; border-bottom: 4px solid var(--primary); backdrop-filter: blur(10px); }
+        
+        /* MODIFIED: Increased height and added shadow for images */
+        .card-img { 
+            width: 48%; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            height: 400px; /* Perusa aakiruken */
+            border: 4px solid var(--border);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card-img:hover img { transform: scale(1.08); }
+
+        .timeline-dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: #000; border: 2px solid var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); z-index: 10; box-shadow: 0 0 15px var(--primary); }
+
+        /* --- GALLERY AUTO SCROLL STYLES --- */
+        #gallery-page { display: none; padding: 80px 0; }
+        .gallery-container { 
+            overflow-x: auto; 
+            padding: 40px 20px; 
+            width: 100%; 
+            scrollbar-width: none;
+            scroll-behavior: auto;
+            cursor: grab;
+        }
+        .gallery-container:active { cursor: grabbing; }
+        .gallery-container::-webkit-scrollbar { display: none; }
+
+        .gallery-track { 
+            display: flex; 
+            gap: 30px; 
+            width: max-content; 
+            padding-right: 50px;
+        }
+        
+        .polaroid { 
+            background: #fff; padding: 10px 10px 35px 10px; border-radius: 5px; 
+            width: 250px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            transform: rotate(calc(var(--r) * 1deg));
+            flex-shrink: 0;
+            transition: 0.3s;
+            user-select: none;
+        }
+        .polaroid:hover { transform: rotate(0deg) scale(1.05); z-index: 5; }
+        .polaroid img { width: 100%; height: 220px; object-fit: cover; pointer-events: none; }
+        .polaroid p { color: #333; font-family: 'Dancing Script', cursive; font-size: 1.4rem; text-align: center; margin-top: 10px; }
+
+        /* --- LETTER PAGE --- */
+        #words-page { 
+            display: none; position: fixed; inset: 0; z-index: 1500;
+            background: var(--dark-luxury); flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+
+        .letter-container {
+            background: #fff; width: 100%; max-width: 650px;
+            height: 60vh; padding: 40px; border-radius: 20px;
+            box-shadow: 0 40px 100px rgba(255, 77, 109, 0.2); overflow-y: auto; position: relative;
+        }
+
+        #typing-text { font-family: 'Dancing Script', cursive; font-size: 1.3rem; line-height: 1.8; color: #2d0b0e; }
+
+        .skip-btn {
+            position: absolute; top: 15px; right: 20px;
+            background: rgba(201, 24, 74, 0.1); color: #c9184a;
+            border: 1px solid #c9184a; padding: 8px 18px; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 100;
+            transition: 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .row { flex-direction: column !important; padding-left: 50px; margin-bottom: 40px; }
+            .card-text, .card-img { width: 100%; margin-bottom: 20px; }
+            .card-img { height: 300px; } /* Mobile-la konjam adjust panni height */
+            .timeline-dot { left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-elements"></div>
+
+    <div class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        <i class="fa-solid fa-moon"></i>
+    </div>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <div class="main-heart"><i class="fa-solid fa-heart"></i></div>
+            <h2>My Maharani !</h2>
+            <div class="input-group">
+                <input type="text" id="username" placeholder=" Enter love access ">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="  Enter love pass  ">
+                <i class="fa-solid fa-eye-slash toggle-pass" id="eyeIcon" onclick="togglePassword()"></i>
+            </div>
+            <button class="unlock-btn" onclick="checkLogin()">Login</button>
+            <div id="login-error">Incorrect Thangoo !</div>
+        </div>
+    </div>
+
+    <div id="anniversary-page">
+        <div class="glass-box">
+            <h1 class="year-text">Nilu :</h1>
+            <p class="personal-quote">
+                A Living Poem Written by God & Framed in My Heart.<br>
+                To the world, you’re just one person, but to me, you’re the person who makes the whole world make sense. 
+                Whether I’m editing a video or planning our future in Germany, every thought starts and ends with you.<br>
+                You aren’t just 'special'—you are the peace I find after a long day and the dream I wake up to every morning. 
+                My life is simply better because you’re in it.
+                
+            </p>
+            <button class="unlock-btn" style="width: auto; padding: 15px 40px;" onclick="showJourney()">Enter Our World ➔</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <h1 class="year-text" style="text-align: center; margin-bottom: 50px;">My Maharani</h1>
+        <div class="timeline">
+            <div class="row"><div class="timeline-dot">1</div><div class="card-img"><img src="assets/j-1.jpg"></div><div class="card-text"><h3>'MAHARANI'</h3><p>The world became a little brighter the day you arrived.Even as a little one, those eyes had a spark that could heal hearts.A precious gift from God, sent to spread love and kindness.Little did the world know, a 'Maharani' was just getting started.</p></div></div>
+            <div class="row"><div class="timeline-dot">2</div><div class="card-img"><img src="assets/j-2.jpg"></div><div class="card-text"><h3>'UN SMILE'</h3><p>Your smile is like a perfectly graded frame—full of light and life.It has the power to turn my darkest days into a cinematic masterpiece.Never let the world dull that glow, because it’s my favorite view.You don't just smile; you make everyone around you believe in happiness</p></div></div>
+            <div class="row"><div class="timeline-dot">3</div><div class="card-img"><img src="assets/j-3.jpg"></div><div class="card-text"><h3>'KAVIDHAI💕'</h3><p>You find beauty in words that others simply overlook.Every poem you write is a reflection of the beautiful soul you carry within.You are the 'Kavidhai' that I never grow tired of reading.Your creativity isn't just a talent; it’s your heart speaking to the world.</p></div></div>
+            <div class="row"><div class="timeline-dot">4</div><div class="card-img"><img src="assets/j-4.jpg"></div><div class="card-text"><h3>'YOUR CARING❤️'</h3><p>You care too much, and that is your greatest strength, not a weakness.In a world full of noise, your kindness is the most peaceful melody.You always put others first because your heart knows no other way.A soul as pure as yours is a rare find in this lifetime.</p></div></div>
+            <div class="row"><div class="timeline-dot">5</div><div class="card-img"><img src="assets/j-5.jpg"></div><div class="card-text"><h3>'NILU💕'</h3><p>You are stronger than you give yourself credit for, Nilu.Like a star that shines brightest in the dark, you rise above every hurt.You handle life with a grace that is truly inspiring to watch.To me, you are a warrior wrapped in a gentle heart.</p></div></div>
+            <div class="row"><div class="timeline-dot">6</div><div class="card-img"><img src="assets/j-6.jpg"></div><div class="card-text"><h3>'MY THANGAMEE'</h3><p>You are the best chapter of my life, and I’m ready for the whole book.Stay exactly as you are—pure, brave, and incredibly special.I’ll always be here to protect your smile, my Thangamee.</p></div></div>
+        </div>
+        <div style="text-align: center; padding: 40px 0;">
+            <button class="unlock-btn" style="width: auto; padding: 15px 50px;" onclick="showGallery()"> Mah World ❤️</button>
+        </div>
+    </div>
+
+    <div id="gallery-page">
+        <h1 class="year-text" style="text-align: center;">Mah World</h1>
+        <p style="text-align: center; opacity: 0.6; font-size: 0.8rem;">(Swipe or Scroll my love)</p>
+        <div class="gallery-container" id="galleryContainer">
+            <div class="gallery-track">
+                <div class="polaroid" style="--r: 2"><img src="assets/m-5.jpg"><p>Nilu : </p></div>
+                <div class="polaroid" style="--r: -3"><img src="assets/m-1.jpg"><p>A Living </p></div>
+                <div class="polaroid" style="--r: 4"><img src="assets/m-3.jpg"><p>Poem</p></div>
+                <div class="polaroid" style="--r: -2"><img src="assets/m-4.jpg"><p>Written by</p></div>
+                <div class="polaroid" style="--r: 3"><img src="assets/m-2.jpg"><p>God &</p></div>
+                <div class="polaroid" style="--r: -4"><img src="assets/m-6.jpg"><p>Framed </p></div>
+                <div class="polaroid" style="--r: 2"><img src="assets/m-7.jpg"><p>in My </p></div>
+                <div class="polaroid" style="--r: -3"><img src="assets/m-8.jpg"><p>Heart</p></div>
+                <div class="polaroid" style="--r: 4"><img src="assets/m-9.jpg"><p>My Maharani</p></div>
+                <div class="polaroid" style="--r: -2"><img src="assets/m-10.jpg"><p>💕❤️</p></div>
+            </div>
+        </div>
+        <div style="text-align: center; padding: 40px 0;">
+            <button class="unlock-btn" style="width: auto; padding: 15px 50px;" onclick="showWords()">Read My Love Words ❤️</button>
+        </div>
+    </div>
+
+    <div id="words-page">
+        <div class="letter-container" id="letterBox">
+            <button class="skip-btn" id="skipBtn" onclick="skipTyping()">SKIP <i class="fa-solid fa-forward"></i></button>
+            <div id="typing-text"></div>
+        </div>
+        <button class="unlock-btn" style="margin-top: 30px; width: auto; padding: 15px 40px;" onclick="location.reload()">Love Loop🔄</button>
+    </div>
+
+    <script>
+        const longMessage = `Nilu, from the moment you entered my life, everything changed its 'frame.'
+I used to look at the world through a lens, but you made me see the heart.
+We’ve had our laughs, our overthinking, and even our silent tears,
+But through every 'cut' and 'transition,' my love for you only stayed clear.
+​You are the 'Kavidhai' I want to keep reading until my very last breath.
+The way you care, the way you pray, and the way you smile—
+It makes me want to be the best version of myself, just for you.
+I don't just want you as my girlfriend; I want you as my lifetime partner.
+​Whether I am here or miles away chasing our dreams in Germany,
+My heart will always find its home exactly where you are.
+I want to be the one who protects your smile from every hurt,
+And the one who stands by you, through every blessing and every trial.
+​I’ve spoken to your Amma, and I want to honor the trust they have in us.
+You are my 'Thangamee,' my 'Maharani,' and my greatest strength.
+I don't need a perfect life; I just need a life that has you in it.
+Every story I’ve ever edited was just practice for the one I want to build with you.
+​So, Nilu, I’m standing here with my heart wide open and full of hope.
+Will you walk beside me through every sunset and every sunrise?
+Will you hold my hand as we turn these dreams into our reality?
+My Maharaniyeee, will you marry me and stay mine forever?`;
+
+        let i = 0;
+        let isTyping = false;
+        let timer;
+        let scrollInterval;
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeBtn');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                btn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        }
+
+        function togglePassword() {
+            const pass = document.getElementById('password');
+            const icon = document.getElementById('eyeIcon');
+            if (pass.type === "password") {
+                pass.type = "text";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            } else {
+                pass.type = "password";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            }
+        }
+
+        function checkLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (user === "nilu" && pass === "261475") {
+                document.getElementById('login-overlay').style.display = "none";
+                document.getElementById('anniversary-page').style.display = "flex";
+                errorDiv.style.display = "none";
+            } else { 
+                errorDiv.style.display = "block";
+            }
+        }
+
+        function showJourney() {
+            document.getElementById('anniversary-page').style.display = "none";
+            document.getElementById('main-content').style.display = "block";
+            startObserver();
+        }
+
+        function showGallery() {
+            document.getElementById('main-content').style.display = "none";
+            document.getElementById('gallery-page').style.display = "block";
+            initAutoScroll();
+        }
+
+        function initAutoScroll() {
+            const container = document.getElementById('galleryContainer');
+            let scrollAmount = 0;
+            const step = 1;
+            
+            function stepScroll() {
+                if (container.scrollLeft >= (container.scrollWidth - container.clientWidth)) {
+                    container.scrollLeft = 0;
+                } else {
+                    container.scrollLeft += step;
+                }
+            }
+            scrollInterval = setInterval(stepScroll, 30);
+            container.addEventListener('mouseenter', () => clearInterval(scrollInterval));
+            container.addEventListener('touchstart', () => clearInterval(scrollInterval));
+            container.addEventListener('mouseleave', () => scrollInterval = setInterval(stepScroll, 30));
+        }
+
+        function showWords() {
+            clearInterval(scrollInterval);
+            document.getElementById('gallery-page').style.display = "none";
+            document.getElementById('words-page').style.display = "flex";
+            isTyping = true;
+            type();
+        }
+
+        function type() {
+            if (i < longMessage.length && isTyping) {
+                document.getElementById('typing-text').innerHTML += longMessage.charAt(i);
+                i++;
+                let speed = 50; 
+                if(".!".includes(longMessage.charAt(i-1))) speed = 400;
+                timer = setTimeout(type, speed);
+                document.getElementById('letterBox').scrollTop = document.getElementById('letterBox').scrollHeight;
+            } else {
+                document.getElementById('skipBtn').style.display = "none";
+            }
+        }
+
+        function skipTyping() {
+            isTyping = false;
+            clearTimeout(timer);
+            document.getElementById('typing-text').innerHTML = longMessage;
+            document.getElementById('skipBtn').style.display = "none";
+        }
+
+        function startObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('show');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.row').forEach(row => observer.observe(row));
+        }
+
+        function initFloating() {
+            const container = document.getElementById('bg-elements');
+            const items = ['❤️', '✨', '💖', '🌸'];
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'floating';
+                el.innerHTML = items[Math.floor(Math.random() * items.length)];
+                el.style.left = Math.random() * 100 + "vw";
+                el.style.fontSize = (Math.random() * 20 + 20) + "px";
+                el.style.setProperty('--duration', (Math.random() * 5 + 8) + "s");
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 12000);
+            }, 800);
+        }
+        initFloating();
+    </script>
+</body>
+</html>
